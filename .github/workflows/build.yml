@@ -2,7 +2,7 @@ name: Build CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "legacy" ]
     paths: &paths
       - "meson.build"
       - "meson.options"
@@ -13,7 +13,7 @@ on:
       - ".github/**"
 
   pull_request:
-    branches: [ "master" ]
+    branches: [ "legacy" ]
     paths: *paths
 
 jobs:
@@ -35,9 +35,12 @@ jobs:
             container: "alpine:latest"
             install: |
               apk add --no-cache \
-                build-base meson ninja pkgconf \
+                build-base linux-headers meson ninja pkgconf \
                 scdoc \
-                libarchive-dev acl-dev attr-dev
+                libarchive-dev acl-dev attr-dev \
+                libarchive-static acl-static attr-static \
+                zlib-static zstd-static xz-static bzip2-static lz4-static \
+                expat-static openssl-libs-static
         cfg:
           - name: shared
             link_mode: shared
@@ -67,6 +70,7 @@ jobs:
             --force-fallback-for=libpkgcore \
             -D default_library=${{ matrix.cfg.link_mode }} \
             -D link_mode=${{ matrix.cfg.link_mode }} \
+            -D libpkgcore:default_library=${{ matrix.cfg.link_mode }} \
             -D libpkgcore:link_mode=${{ matrix.cfg.link_mode }}
 
       - name: Compile

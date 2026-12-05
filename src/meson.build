@@ -11,10 +11,11 @@ libpkgaudit = library(
   dependencies: [libpkgcore_dep],
   install: true,
   version: meson.project_version(),
-  soversion: '1',
+  soversion: '2',
 )
 
 libpkgaudit_dep = declare_dependency(
+  version: meson.project_version(),
   link_with: libpkgaudit,
   include_directories: public_inc,
   dependencies: [libpkgcore_dep],
@@ -35,6 +36,5 @@ pkgconf.generate(
   name: 'libpkgaudit',
   filebase: 'libpkgaudit',
   description: 'Package integrity audit library',
-  subdirs: 'libpkgaudit',
-  requires_private: ['libpkgcore'],
+  requires: ['libpkgcore >= 8.0.0', 'libpkgcore < 9.0.0'],
 )
